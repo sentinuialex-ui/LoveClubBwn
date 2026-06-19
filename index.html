@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Love.Club</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ================= สีธีม Black & Pink ================= */
+        :root {
+            --pink-neon: #ff2a75;
+            --pink-light: #ff7eb3;
+            --dark-bg: #0a0a0a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+
+        body {
+            min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background-color: var(--dark-bg); color: #ffffff;
+            overflow: hidden; perspective: 1000px;
+        }
+
+        /* ================= Welcome Screen ================= */
+        #welcome-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: var(--dark-bg); z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            cursor: pointer; transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #welcome-screen.hidden { opacity: 0; visibility: hidden; }
+
+        .click-text {
+            font-size: 1.2rem; font-weight: 300; letter-spacing: 3px; color: var(--pink-light);
+            text-transform: uppercase; animation: pulse-text 1.5s infinite; text-shadow: 0 0 10px var(--pink-neon);
+        }
+
+        @keyframes pulse-text {
+            0% { opacity: 0.5; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1.02); }
+            100% { opacity: 0.5; transform: scale(0.98); }
+        }
+
+        /* ================= วิดีโอพื้นหลัง ================= */
+        .video-background { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: -3; opacity: 0.6; }
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, rgba(10, 0, 5, 0.4) 0%, rgba(0, 0, 0, 0.95) 100%);
+            z-index: -2; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+        }
+
+        /* ================= ดาวตก ================= */
+        .shooting-star-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+        .star {
+            position: absolute; width: 80px; height: 1.5px;
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, var(--pink-light) 60%, rgba(255,255,255,0.9) 100%);
+            border-radius: 50px; filter: drop-shadow(0 0 6px var(--pink-light)); animation: shooting linear infinite; opacity: 0;
+        }
+        .star::before {
+            content: ''; position: absolute; top: 50%; right: 0; transform: translateY(-50%);
+            width: 4px; height: 4px; background: #fff; border-radius: 50%; box-shadow: 0 0 8px 2px var(--pink-light);
+        }
+        @keyframes shooting { 0% { transform: rotate(45deg) translateX(0); opacity: 0; } 15% { opacity: 1; } 70% { opacity: 0; } 100% { transform: rotate(45deg) translateX(800px); opacity: 0; } }
+
+        /* ================= โครงสร้างหลัก ================= */
+        .container { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; width: 100%; padding: 30px 15px; z-index: 1; }
+
+        /* ================= ดีไซน์การ์ดหลัก ================= */
+        .card {
+            background: rgba(20, 20, 20, 0.5); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 42, 117, 0.15); border-radius: 20px; 
+            padding: 25px 20px; 
+            width: 100%; max-width: 240px; 
+            text-align: center; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(255, 42, 117, 0.05);
+            opacity: 0; transition: all 0.4s ease;
+        }
+
+        body.entered .card { animation: fadeInUp 1s ease forwards, float 6s ease-in-out infinite; animation-delay: var(--delay), calc(var(--delay) + 1s); }
+        .card:hover { border-color: var(--pink-neon); box-shadow: 0 12px 30px rgba(255, 42, 117, 0.25), inset 0 0 15px rgba(255, 42, 117, 0.1); transform: translateY(-8px) scale(1.02) !important; animation-play-state: paused; }
+
+        .avatar-wrapper {
+            position: relative; 
+            width: 95px; height: 95px; 
+            margin: 0 auto 15px auto; border-radius: 50%; padding: 3px;
+            background: linear-gradient(45deg, var(--dark-bg), var(--pink-neon), var(--pink-light), var(--dark-bg));
+            background-size: 300% 300%; animation: borderSpin 4s linear infinite; box-shadow: 0 0 15px rgba(255, 42, 117, 0.3);
+        }
+        .avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; background-color: #111; border: 2px solid #000; position: relative; z-index: 2; }
+        
+        .name { 
+            font-size: 1.1rem; 
+            font-weight: 400; color: #fff; letter-spacing: 1.5px; text-transform: uppercase; text-shadow: 0 0 8px rgba(255, 42, 117, 0.5); margin-bottom: 15px; 
+        }
+
+        /* ================= ปุ่ม Spotify ================= */
+        .spotify-link {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; 
+            font-size: 0.8rem; font-weight: 300; color: #d1d1d1; text-decoration: none;
+            background: rgba(255,255,255,0.05); padding: 8px 18px; border-radius: 20px; 
+            border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s ease;
+            width: 100%;
+        }
+        .spotify-link:hover { 
+            color: #fff; background: rgba(30, 215, 96, 0.15); border-color: #1DB954; 
+            box-shadow: 0 0 12px rgba(30, 215, 96, 0.3); transform: scale(1.03); 
+        }
+        .spotify-icon { width: 14px; height: 14px; fill: #1DB954; }
+
+        /* ================= กลุ่มตรงกลาง ================= */
+        .center-group { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; opacity: 0; }
+        body.entered .center-group { animation: fadeInUp 1s ease forwards; animation-delay: 0.4s; }
+
+        /* ================= สถานะแอนิเมชันพิมพ์ดีด ================= */
+        .status-text {
+            font-size: 0.9rem;
+            font-weight: 300;
+            color: var(--pink-light);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px rgba(255, 42, 117, 0.5);
+            /* แอนิเมชันเคอร์เซอร์กระพริบ */
+            border-right: 2px solid var(--pink-neon);
+            padding-right: 5px;
+            animation: blink-cursor 0.75s step-end infinite;
+            min-height: 20px; /* จองพื้นที่ไว้ไม่ให้หัวใจขยับตอนลบข้อความ */
+        }
+
+        @keyframes blink-cursor {
+            from, to { border-color: transparent }
+            50% { border-color: var(--pink-neon); }
+        }
+
+        .heart-container { position: relative; display: flex; justify-content: center; align-items: center; width: 60px; height: 60px; }
+        .heart { width: 35px; height: 35px; fill: var(--pink-neon); filter: drop-shadow(0 0 10px var(--pink-neon)); animation: heartbeat 1.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1); z-index: 2; }
+        .heart-ripple { position: absolute; width: 35px; height: 35px; border-radius: 50%; border: 1.5px solid var(--pink-neon); animation: ripple 1.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1); z-index: 1; }
+
+        .btn-couple {
+            background: transparent; color: var(--pink-light); border: 1px solid var(--pink-neon); 
+            padding: 6px 20px; border-radius: 20px; font-size: 0.85rem; font-weight: 300; 
+            cursor: pointer; transition: all 0.3s; box-shadow: 0 0 8px rgba(255, 42, 117, 0.2); letter-spacing: 1px;
+        }
+        .btn-couple:hover { background: var(--pink-neon); color: #fff; box-shadow: 0 0 15px rgba(255, 42, 117, 0.5); transform: scale(1.05); }
+
+        /* ================= ป๊อปอัป ================= */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px);
+            z-index: 10000; display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .popup-card {
+            width: 80vw; max-width: 300px; height: 55vh; max-height: 450px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0));
+            border: 1.5px solid var(--pink-neon); border-radius: 12px; padding: 10px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8), 0 0 25px rgba(255, 42, 117, 0.3);
+            transform: translateY(30px) scale(0.95); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+        .modal-overlay.active .popup-card { transform: translateY(0) scale(1); }
+        .popup-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; background: #000; border: 1px solid rgba(255,255,255,0.1); }
+        .close-hint { position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 0.75rem; font-weight: 300; color: #999; white-space: nowrap; }
+
+        /* ================= Animations ================= */
+        @keyframes fadeInUp { 0% { opacity: 0; transform: translateY(30px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes float { 0% { transform: translateY(0); } 50% { transform: translateY(-6px); } 100% { transform: translateY(0); } }
+        @keyframes borderSpin { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes heartbeat { 0% { transform: scale(0.9); } 15% { transform: scale(1.1); } 30% { transform: scale(0.9); } 45% { transform: scale(1.15); filter: drop-shadow(0 0 20px var(--pink-neon)); } 100% { transform: scale(0.9); } }
+        @keyframes ripple { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
+
+        /* ================= Desktop ================= */
+        @media (min-width: 850px) {
+            .container { flex-direction: row; gap: 50px; }
+            .card { max-width: 260px; padding: 30px 25px; } 
+            .avatar-wrapper { width: 110px; height: 110px; margin-bottom: 20px; }
+            .name { font-size: 1.2rem; }
+            .heart-container { width: 80px; height: 80px; }
+            .heart, .heart-ripple { width: 45px; height: 45px; }
+            .btn-couple { font-size: 0.9rem; padding: 8px 25px; }
+            .popup-card { height: 65vh; max-height: 500px; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="welcome-screen">
+        <div class="click-text">Click to Enter</div>
+    </div>
+
+    <div class="modal-overlay" id="photo-modal">
+        <div class="popup-card">
+            <img src="card1.png" alt="Couple Photo">
+            <div class="close-hint">คลิกที่ใดก็ได้เพื่อปิด</div>
+        </div>
+    </div>
+
+    <video class="video-background" autoplay loop muted playsinline>
+        <source src="bg.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+    <div class="shooting-star-container"></div>
+
+    <div class="container">
+        
+        <div class="card" style="--delay: 0.2s;">
+            <div class="avatar-wrapper">
+                <img src="boy.png" alt="Profile 1">
+            </div>
+            <div class="name">Alex ❤</div>
+            
+            <a href="https://open.spotify.com/track/0zLQaia6KLPGMoIZ9H6bPz?si=313b045deb1c49d3" target="_blank" class="spotify-link">
+                <svg class="spotify-icon" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.84.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.781-.18-.6.18-1.2.78-1.38 4.2-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.48-1.02.659-1.56.359z"/></svg>
+                เพลงโปรดของคุณ
+            </a>
+        </div>
+
+        <div class="center-group">
+            <div class="status-text" id="typewriter"></div>
+            
+            <div class="heart-container">
+                <div class="heart-ripple"></div>
+                <svg class="heart" viewBox="0 0 32 29.6">
+                    <path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2 c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/>
+                </svg>
+            </div>
+            <button class="btn-couple" id="btn-show-photo">ดูรูปคู่</button>
+        </div>
+
+        <div class="card" style="--delay: 0.5s;">
+            <div class="avatar-wrapper">
+                <img src="girl.png" alt="Profile 2">
+            </div>
+            <div class="name">Yaimai ❤</div>
+
+            <a href="https://open.spotify.com/track/5ARFnqIJJc9OgCRB7tEygC?si=be7dd568621748b6" target="_blank" class="spotify-link">
+                <svg class="spotify-icon" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.84.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.781-.18-.6.18-1.2.78-1.38 4.2-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.48-1.02.659-1.56.359z"/></svg>
+                เพลงโปรดแฟน
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+        // ดาวตก
+        function createShootingStars() {
+            const container = document.querySelector('.shooting-star-container');
+            for (let i = 0; i < 6; i++) {
+                let star = document.createElement('div');
+                star.classList.add('star');
+                star.style.left = (Math.random() * 100) - 20 + 'vw';
+                star.style.top = (Math.random() * 50) - 20 + 'vh';
+                star.style.animationDelay = (Math.random() * 5) + 's';
+                star.style.animationDuration = (Math.random() * 2 + 3) + 's'; 
+                container.appendChild(star);
+            }
+        }
+        createShootingStars();
+
+        // เข้าสู่เว็บ (เล่นเพลง + เริ่มแอนิเมชันพิมพ์ดีด)
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const bgMusic = document.getElementById('bg-music');
+
+        welcomeScreen.addEventListener('click', () => {
+            bgMusic.play().catch(error => console.log("Music play blocked by browser:", error));
+            welcomeScreen.classList.add('hidden');
+            document.body.classList.add('entered');
+            
+            // เริ่มแอนิเมชันพิมพ์ดีดหลังจากเข้าเว็บ
+            setTimeout(typeWriter, 1500); 
+        });
+
+        // ป๊อปอัปรูป
+        const btnShowPhoto = document.getElementById('btn-show-photo');
+        const photoModal = document.getElementById('photo-modal');
+
+        btnShowPhoto.addEventListener('click', () => { photoModal.classList.add('active'); });
+        photoModal.addEventListener('click', () => { photoModal.classList.remove('active'); });
+
+        // ระบบแอนิเมชันพิมพ์ดีด (Typewriter Effect)
+        const textElement = document.getElementById("typewriter");
+        const textToType = "คนคุยค้าบบ >_<";
+        let textIndex = 0;
+        let isDeleting = false;
+
+        function typeWriter() {
+            const currentText = textToType.substring(0, textIndex);
+            textElement.innerHTML = currentText;
+
+            let typeSpeed = 200; // ความเร็วตอนพิมพ์
+
+            if (isDeleting) {
+                typeSpeed = 100; // ความเร็วตอนลบ
+            }
+
+            if (!isDeleting && textIndex === textToType.length) {
+                // ถ้าพิมพ์เสร็จ ให้รอ 2 วินาทีก่อนลบ
+                typeSpeed = 2000;
+                isDeleting = true;
+            } else if (isDeleting && textIndex === 0) {
+                // ถ้าลบหมดแล้ว ให้หยุดแป๊บนึงก่อนเริ่มพิมพ์ใหม่
+                isDeleting = false;
+                typeSpeed = 500;
+            }
+
+            // คำนวณ Index ตัวอักษรถัดไป
+            textIndex = isDeleting ? textIndex - 1 : textIndex + 1;
+
+            setTimeout(typeWriter, typeSpeed);
+        }
+    </script>
+</body>
+</html>
